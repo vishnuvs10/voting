@@ -89,111 +89,46 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF6366F1), // Indigo
-              Color(0xFF8B5CF6), // Violet
-              Color(0xFFEC4899), // Pink
+              Color(0xFF0F0F23), // Very dark blue/black
+              Color(0xFF1A1A2E), // Dark navy
+              Color(0xFF16213E), // Dark blue
+              Color(0xFF0F3460), // Medium dark blue
             ],
+            stops: [0.0, 0.3, 0.7, 1.0],
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              // Modern Header with Logo
-              _buildModernHeader(),
+              // Compact Header (always visible)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _buildCompactHeader(),
+              ),
 
-              // Enhanced Tab Bar
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: TabBar(
+              // Tab Content (full screen)
+              Positioned(
+                top: 80, // Height of compact header
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: TabBarView(
                   controller: _tabController,
-                  indicator: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF6B6B).withOpacity(0.3),
-                        blurRadius: 8,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  ),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white.withOpacity(0.7),
-                  labelStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  tabs: const [
-                    Tab(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.how_to_vote, size: 20),
-                          SizedBox(width: 8),
-                          Text('Vote Now'),
-                        ],
-                      ),
-                    ),
-                    Tab(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.bar_chart, size: 20),
-                          SizedBox(width: 8),
-                          Text('Live Results'),
-                        ],
-                      ),
-                    ),
+                  children: [
+                    _buildFullScreenVotingTab(),
+                    const LiveResultsWidget(),
                   ],
                 ),
               ),
 
-              // Enhanced Tab Content
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildModernVotingTab(),
-                        const LiveResultsWidget(),
-                      ],
-                    ),
-                  ),
-                ),
+              // Floating Tab Bar
+              Positioned(
+                top: 20,
+                left: 20,
+                right: 20,
+                child: _buildFloatingTabBar(),
               ),
             ],
           ),
@@ -369,35 +304,135 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
     );
   }
 
-  Widget _buildModernVotingTab() {
+  Widget _buildCompactHeader() {
+    return Container(
+      height: 80,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.3),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withOpacity(0.1),
+            width: 1,
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.account_balance,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'IEDC ASET',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              Text(
+                'Student Council Elections',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFloatingTabBar() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.4),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.1),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: TabBar(
+        controller: _tabController,
+        indicator: BoxDecoration(
+          borderRadius: BorderRadius.circular(25),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          ),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelColor: Colors.white,
+        unselectedLabelColor: Colors.white.withOpacity(0.7),
+        labelStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+        ),
+        tabs: const [
+          Tab(text: 'VOTE'),
+          Tab(text: 'RESULTS'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFullScreenVotingTab() {
     return Consumer<VotingProvider>(
       builder: (context, votingProvider, child) {
         return Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              // Enhanced Voter ID Input
+              // Student ID Input (Prominent)
               Container(
-                padding: const EdgeInsets.all(20),
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                margin: const EdgeInsets.only(bottom: 32),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.white.withOpacity(0.15),
-                      Colors.white.withOpacity(0.05),
+                      Colors.white.withOpacity(0.08),
+                      Colors.white.withOpacity(0.03),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withOpacity(0.15),
                     width: 1,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,23 +440,25 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF6B6B).withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(10),
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
-                            Icons.person,
-                            color: Color(0xFFFF6B6B),
-                            size: 20,
+                            Icons.verified_user,
+                            color: Colors.white,
+                            size: 24,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 16),
                         const Text(
                           'Student Verification',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
+                            fontSize: 20,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -432,17 +469,18 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
                       'Enter your Student ID to participate in the elections',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w400,
+                        height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withOpacity(0.2),
                           width: 1,
                         ),
                       ),
@@ -450,34 +488,37 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
                         controller: _voterIdController,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 18,
                           fontWeight: FontWeight.w500,
+                          letterSpacing: 0.5,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'e.g., CSE001, ECE002, ME003...',
+                          hintText: 'Example: CSE001, ECE002, ME003...',
                           hintStyle: TextStyle(
-                            color: Colors.white.withOpacity(0.5),
-                            fontSize: 14,
+                            color: Colors.white.withOpacity(0.4),
+                            fontSize: 16,
                           ),
                           prefixIcon: Container(
-                            margin: const EdgeInsets.all(12),
+                            margin: const EdgeInsets.all(14),
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF8E53).withOpacity(0.2),
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
                                 Icons.badge,
-                                color: Color(0xFFFF8E53),
-                                size: 16,
+                                color: Colors.white,
+                                size: 20,
                               ),
                             ),
                           ),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
+                            horizontal: 20,
+                            vertical: 20,
                           ),
                         ),
                       ),
@@ -486,48 +527,107 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
                 ),
               ),
 
-              const SizedBox(height: 24),
-
-              // Enhanced Positions List
+              // Voting Positions (Full Screen List)
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
+                    color: Colors.white.withOpacity(0.03),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.08),
+                      width: 1,
+                    ),
                   ),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: VotingData.getPositions().length,
-                    itemBuilder: (context, index) {
-                      final position = VotingData.getPositions()[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: PositionCard(
-                          position: position,
-                          voterId: _voterIdController.text.trim(),
+                  child: Column(
+                    children: [
+                      // Header for positions
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.white.withOpacity(0.05),
+                              Colors.white.withOpacity(0.02),
+                            ],
+                          ),
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(20),
+                            topRight: Radius.circular(20),
+                          ),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Colors.white.withOpacity(0.1),
+                              width: 1,
+                            ),
+                          ),
                         ),
-                      );
-                    },
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.how_to_vote,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Select Your Candidates',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Positions List
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(20),
+                          itemCount: VotingData.getPositions().length,
+                          itemBuilder: (context, index) {
+                            final position = VotingData.getPositions()[index];
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              child: PositionCard(
+                                position: position,
+                                voterId: _voterIdController.text.trim(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
 
-              // Submit Button
+              // Submit Button (Full Width)
               if (_voterIdController.text.trim().isNotEmpty &&
                   votingProvider.hasVotedForAnyPosition())
                 Container(
-                  margin: const EdgeInsets.only(top: 20),
+                  margin: const EdgeInsets.only(top: 24),
                   width: double.infinity,
-                  height: 60,
+                  height: 70,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
+                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                     ),
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(35),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF6B6B).withOpacity(0.3),
-                        blurRadius: 12,
+                        color: const Color(0xFF6366F1).withOpacity(0.4),
+                        blurRadius: 20,
                         spreadRadius: 2,
                       ),
                     ],
@@ -538,23 +638,23 @@ class _VotingScreenState extends State<VotingScreen> with TickerProviderStateMix
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(35),
                       ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(
-                          Icons.send,
+                          Icons.send_rounded,
                           color: Colors.white,
-                          size: 24,
+                          size: 28,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 16),
                         const Text(
                           'Submit My Vote',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
+                            fontSize: 20,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 0.5,
                           ),
